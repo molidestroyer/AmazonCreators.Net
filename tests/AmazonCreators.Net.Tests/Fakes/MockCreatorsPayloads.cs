@@ -134,4 +134,67 @@ public static class MockCreatorsPayloads
       }
     }
     """;
+
+    public const string StandardGetVariationsResponse = """
+    {
+      "variationsResult": {
+        "items": [
+          {
+            "asin": "B0CKJ9CCBP",
+            "detailPageURL": "https://www.amazon.es/dp/B0CKJ9CCBP?tag=testtag-21",
+            "parentASIN": "B0FNN737B6",
+            "variationAttributes": [
+              { "name": "size_name", "value": "44 EU" },
+              { "name": "color_name", "value": "Black White Gold" }
+            ],
+            "offersV2": {
+              "listings": [
+                {
+                  "price": {
+                    "money": { "amount": 30.87, "currency": "EUR", "displayAmount": "30,87 €" }
+                  },
+                  "availability": { "type": "IN_STOCK", "message": "En stock" },
+                  "condition": { "value": "New" },
+                  "isBuyBoxWinner": true
+                }
+              ]
+            }
+          },
+          {
+            "asin": "B0CKJ88XC4",
+            "detailPageURL": "https://www.amazon.es/dp/B0CKJ88XC4?tag=testtag-21",
+            "parentASIN": "B0FNN737B6",
+            "variationAttributes": [
+              { "name": "size_name", "value": "44.5 EU" },
+              { "name": "color_name", "value": "Black White Gold" }
+            ],
+            "offersV2": {
+              "listings": [
+                {
+                  "price": {
+                    "money": { "amount": 31.34, "currency": "EUR", "displayAmount": "31,34 €" }
+                  },
+                  "availability": { "type": "IN_STOCK", "message": "En stock" },
+                  "condition": { "value": "New" },
+                  "isBuyBoxWinner": true
+                }
+              ]
+            }
+          }
+        ],
+        "variationSummary": {
+          "pageCount": 3,
+          "variationCount": 24,
+          "price": {
+            "lowestPrice": { "amount": 27.08, "currency": "EUR", "displayAmount": "27,08 €" },
+            "highestPrice": { "amount": 33.72, "currency": "EUR", "displayAmount": "33,72 €" }
+          },
+          "variationDimensions": [
+            { "displayName": "Tamaño", "name": "size_name", "values": ["44 EU", "44.5 EU"] },
+            { "displayName": "Color", "name": "color_name", "values": ["Black White Gold", "White Black Vapor Gray"] }
+          ]
+        }
+      }
+    }
+    """;
 }

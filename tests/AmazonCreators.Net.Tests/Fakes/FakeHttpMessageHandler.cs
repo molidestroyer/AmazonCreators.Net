@@ -17,12 +17,14 @@ public class FakeHttpMessageHandler : HttpMessageHandler
     public int TokenCallCount { get; private set; }
     public int GetItemsCallCount { get; private set; }
     public int SearchItemsCallCount { get; private set; }
+    public int GetVariationsCallCount { get; private set; }
 
     public int ThrottleNextCallsCount { get; set; }
     public string MockTokenValue { get; set; } = "mock-valid-access-token-xyz";
     public int MockTokenExpiresIn { get; set; } = 3600;
     public string? CustomGetItemsResponseJson { get; set; }
     public string? CustomSearchItemsResponseJson { get; set; }
+    public string? CustomGetVariationsResponseJson { get; set; }
 
     protected override async Task<HttpResponseMessage> SendAsync(
         HttpRequestMessage request,
@@ -88,6 +90,18 @@ public class FakeHttpMessageHandler : HttpMessageHandler
         {
             SearchItemsCallCount++;
             var responseJson = CustomSearchItemsResponseJson ?? MockCreatorsPayloads.StandardSearchItemsResponse;
+
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(responseJson, Encoding.UTF8, "application/json")
+            };
+        }
+
+        // /getVariations endpoint
+        if (url.EndsWith("/getVariations", StringComparison.OrdinalIgnoreCase))
+        {
+            GetVariationsCallCount++;
+            var responseJson = CustomGetVariationsResponseJson ?? MockCreatorsPayloads.StandardGetVariationsResponse;
 
             return new HttpResponseMessage(HttpStatusCode.OK)
             {

@@ -32,6 +32,12 @@ internal sealed class UnconfiguredCreatorsClient : IAmazonCreatorsClient
     public Task<CreatorsApiResponse?> SearchItemsAsync(string keywords, AmazonMarketplaceTarget target, int itemCount = 10, IReadOnlyList<string>? resources = null, CancellationToken cancellationToken = default) =>
         throw new InvalidOperationException(MissingConfigError);
 
+    public Task<CreatorsApiResponse?> GetVariationsAsync(string asin, int variationPage = 1, int variationCount = 10, CancellationToken cancellationToken = default) =>
+        throw new InvalidOperationException(MissingConfigError);
+
+    public Task<CreatorsApiResponse?> GetVariationsAsync(string asin, AmazonMarketplaceTarget target, int variationPage = 1, int variationCount = 10, IReadOnlyList<string>? resources = null, string? condition = "New", CancellationToken cancellationToken = default) =>
+        throw new InvalidOperationException(MissingConfigError);
+
     public Task<bool> IsAuthenticatedAsync(CancellationToken cancellationToken = default) =>
         Task.FromResult(false);
 

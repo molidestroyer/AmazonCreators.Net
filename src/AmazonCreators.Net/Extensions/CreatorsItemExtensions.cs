@@ -139,4 +139,58 @@ public static class CreatorsItemExtensions
             ?? primary?.Medium?.Url
             ?? primary?.Small?.Url;
     }
+
+    /// <summary>
+    /// Extracts a variation attribute value (for example <c>size_name</c> or <c>color_name</c>),
+    /// matching exact attribute names first and falling back to case-insensitive substring matches.
+    /// </summary>
+    public static string? GetVariationAttribute(this Item? item, params string[] names)
+    {
+        var attrs = item?.VariationAttributes;
+        if (attrs == null || attrs.Length == 0 || names == null || names.Length == 0)
+        {
+            return null;
+        }
+
+        foreach (var name in names)
+        {
+            if (string.IsNullOrWhiteSpace(name)) continue;
+            foreach (var attr in attrs)
+            {
+                if (string.Equals(attr.Name, name, StringComparison.OrdinalIgnoreCase)
+                    && !string.IsNullOrWhiteSpace(attr.Value))
+                {
+                    return attr.Value.Trim();
+                }
+            }
+        }
+
+        foreach (var name in names)
+        {
+            if (string.IsNullOrWhiteSpace(name)) continue;
+            foreach (var attr in attrs)
+            {
+                if (attr.Name != null
+                    && attr.Name.Contains(name, StringComparison.OrdinalIgnoreCase)
+                    && !string.IsNullOrWhiteSpace(attr.Value))
+                {
+                    return attr.Value.Trim();
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Returns the variation size attribute (<c>size_name</c>, <c>Size</c>, <c>SizeName</c>) if present.
+    /// </summary>
+    public static string? GetVariationSize(this Item? item) =>
+        item.GetVariationAttribute("size_name", "Size", "SizeName");
+
+    /// <summary>
+    /// Returns the variation color attribute (<c>color_name</c>, <c>Color</c>, <c>ColorName</c>, <c>Colour</c>) if present.
+    /// </summary>
+    public static string? GetVariationColor(this Item? item) =>
+        item.GetVariationAttribute("color_name", "Color", "ColorName", "Colour");
 }

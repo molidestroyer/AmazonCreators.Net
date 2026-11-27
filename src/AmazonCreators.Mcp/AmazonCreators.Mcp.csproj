@@ -9,7 +9,7 @@
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>amazon-creators-mcp</ToolCommandName>
     <PackageId>AmazonCreators.Mcp</PackageId>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Authors>Miguel Molina (molidestroyer)</Authors>
     <Description>Model Context Protocol (MCP) server for Amazon Creators API. Allows AI assistants like Claude, Cursor, and Antigravity to fetch prices, search products, and inspect Amazon catalog data over stdio.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>

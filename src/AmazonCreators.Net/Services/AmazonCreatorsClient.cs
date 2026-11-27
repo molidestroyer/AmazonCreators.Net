@@ -120,7 +120,6 @@ public class AmazonCreatorsClient : IAmazonCreatorsClient
             }
         }
 
-        var accessToken = await EnsureAuthenticatedAsync(cancellationToken).ConfigureAwait(false);
         var resolvedResources = resources?.ToArray() ?? AmazonCreatorsResources.Default;
 
         var requestPayload = new GetItemsRequest
@@ -130,24 +129,7 @@ public class AmazonCreatorsClient : IAmazonCreatorsClient
             Resources = resolvedResources
         };
 
-        var json = JsonSerializer.Serialize(requestPayload, _jsonOptions);
-        using var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{_options.ApiEndpoint.TrimEnd('/')}/getItems")
-        {
-            Content = new StringContent(json, Encoding.UTF8, "application/json")
-        };
-
-        httpRequest.Headers.TryAddWithoutValidation("Authorization", _options.BuildAuthorizationHeader(accessToken));
-        httpRequest.Headers.Add("x-marketplace", target.Marketplace);
-
-        using var response = await _httpClient.SendAsync(httpRequest, cancellationToken).ConfigureAwait(false);
-        var responseContent = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-
-        if (!response.IsSuccessStatusCode)
-        {
-            HandleErrorResponse(response.StatusCode, responseContent);
-        }
-
-        var result = JsonSerializer.Deserialize<CreatorsApiResponse>(responseContent, _jsonOptions);
+        var result = await PostCatalogAsync("getItems", requestPayload, target.Marketplace, cancellationToken).ConfigureAwait(false);
 
         if (asins.Length == 1 && _options.EnableResponseCaching && result != null)
         {
@@ -183,7 +165,6 @@ public class AmazonCreatorsClient : IAmazonCreatorsClient
         if (target == null || string.IsNullOrWhiteSpace(target.Marketplace) || string.IsNullOrWhiteSpace(target.PartnerTag))
             throw new ArgumentException("Target marketplace and partner tag are required", nameof(target));
 
-        var accessToken = await EnsureAuthenticatedAsync(cancellationToken).ConfigureAwait(false);
         var resolvedResources = resources?.ToArray() ?? AmazonCreatorsResources.Default;
 
         var requestPayload = new SearchItemsRequest
@@ -195,14 +176,68 @@ public class AmazonCreatorsClient : IAmazonCreatorsClient
             Resources = resolvedResources
         };
 
+        return await PostCatalogAsync("searchItems", requestPayload, target.Marketplace, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    public Task<CreatorsApiResponse?> GetVariationsAsync(
+        string asin,
+        int variationPage = 1,
+        int variationCount = 10,
+        CancellationToken cancellationToken = default) =>
+        GetVariationsAsync(
+            asin,
+            new AmazonMarketplaceTarget(_options.Marketplace, _options.PartnerTag),
+            variationPage,
+            variationCount,
+            AmazonCreatorsResources.VariationsLightweight,
+            "New",
+            cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<CreatorsApiResponse?> GetVariationsAsync(
+        string asin,
+        AmazonMarketplaceTarget target,
+        int variationPage = 1,
+        int variationCount = 10,
+        IReadOnlyList<string>? resources = null,
+        string? condition = "New",
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(asin))
+            throw new ArgumentException("ASIN cannot be null or empty", nameof(asin));
+
+        if (target == null || string.IsNullOrWhiteSpace(target.Marketplace) || string.IsNullOrWhiteSpace(target.PartnerTag))
+            throw new ArgumentException("Target marketplace and partner tag are required", nameof(target));
+
+        var requestPayload = new GetVariationsRequest
+        {
+            Asin = asin.Trim(),
+            PartnerTag = target.PartnerTag,
+            Condition = string.IsNullOrWhiteSpace(condition) ? null : condition,
+            VariationCount = Math.Clamp(variationCount, 1, 10),
+            VariationPage = Math.Max(1, variationPage),
+            Resources = resources?.ToArray() ?? AmazonCreatorsResources.VariationsLightweight
+        };
+
+        return await PostCatalogAsync("getVariations", requestPayload, target.Marketplace, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<CreatorsApiResponse?> PostCatalogAsync<TRequest>(
+        string operationPath,
+        TRequest requestPayload,
+        string marketplace,
+        CancellationToken cancellationToken)
+    {
+        var accessToken = await EnsureAuthenticatedAsync(cancellationToken).ConfigureAwait(false);
         var json = JsonSerializer.Serialize(requestPayload, _jsonOptions);
-        using var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{_options.ApiEndpoint.TrimEnd('/')}/searchItems")
+        using var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{_options.ApiEndpoint.TrimEnd('/')}/{operationPath}")
         {
             Content = new StringContent(json, Encoding.UTF8, "application/json")
         };
 
         httpRequest.Headers.TryAddWithoutValidation("Authorization", _options.BuildAuthorizationHeader(accessToken));
-        httpRequest.Headers.Add("x-marketplace", target.Marketplace);
+        httpRequest.Headers.Add("x-marketplace", marketplace);
 
         using var response = await _httpClient.SendAsync(httpRequest, cancellationToken).ConfigureAwait(false);
         var responseContent = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);

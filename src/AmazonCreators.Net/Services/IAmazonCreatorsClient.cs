@@ -73,6 +73,40 @@ public interface IAmazonCreatorsClient
         CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Retrieves variation sibling items (e.g. sizes and colors) and variation summary for a parent or child ASIN
+    /// using the default marketplace and partner tag.
+    /// </summary>
+    /// <param name="asin">Parent or child ASIN (10 characters).</param>
+    /// <param name="variationPage">1-based page number of variations to retrieve (default: 1).</param>
+    /// <param name="variationCount">Maximum variations per page (1-10, default: 10).</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    Task<CreatorsApiResponse?> GetVariationsAsync(
+        string asin,
+        int variationPage = 1,
+        int variationCount = 10,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Retrieves variation sibling items (e.g. sizes and colors) and variation summary for a parent or child ASIN
+    /// targeting a specific marketplace and partner tag.
+    /// </summary>
+    /// <param name="asin">Parent or child ASIN (10 characters).</param>
+    /// <param name="target">Target marketplace domain and partner tag.</param>
+    /// <param name="variationPage">1-based page number of variations to retrieve (default: 1).</param>
+    /// <param name="variationCount">Maximum variations per page (1-10, default: 10).</param>
+    /// <param name="resources">Optional list of resources to return. Defaults to <c>AmazonCreatorsResources.VariationsLightweight</c>.</param>
+    /// <param name="condition">Offer condition filter (e.g. "New", "Any"). Defaults to "New".</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    Task<CreatorsApiResponse?> GetVariationsAsync(
+        string asin,
+        AmazonMarketplaceTarget target,
+        int variationPage = 1,
+        int variationCount = 10,
+        IReadOnlyList<string>? resources = null,
+        string? condition = "New",
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Checks whether the client currently holds a valid, unexpired OAuth token.
     /// </summary>
     Task<bool> IsAuthenticatedAsync(CancellationToken cancellationToken = default);

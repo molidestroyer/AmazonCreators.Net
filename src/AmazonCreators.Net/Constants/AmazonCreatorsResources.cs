@@ -87,6 +87,22 @@ public static class AmazonCreatorsResources
     ];
 
     /// <summary>
+    /// Lightweight resources optimized for querying product variations (sizes, colors, pricing, and availability).
+    /// Note: <c>variationSummary.variationDimension</c> is intentionally singular per the Creators API schema.
+    /// </summary>
+    public static readonly string[] VariationsLightweight =
+    [
+        "offersV2.listings.price",
+        "offersV2.listings.availability",
+        "offersV2.listings.condition",
+        "offersV2.listings.isBuyBoxWinner",
+        "parentASIN",
+        "variationSummary.price.lowestPrice",
+        "variationSummary.price.highestPrice",
+        "variationSummary.variationDimension"
+    ];
+
+    /// <summary>
     /// Comprehensive default resources: OffersV2, ItemInfo, Images, CustomerReviews, and BrowseNodeInfo.
     /// </summary>
     public static readonly string[] Default =
